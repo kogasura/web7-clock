@@ -1,3 +1,20 @@
+# ===== 404 ページ（ロリポップ既定の広告入り404を出さない）=====
+ErrorDocument 404 /404.html
+
+# ===== セキュリティヘッダ（2026-11-29 点検対応）=====
+# HSTS: https 化を済ませたので、ブラウザに以後 https だけで来させる（サブドメインは含めない）。
+# CSP は既存のインライン JS・外部タグを壊さない範囲（混在コンテンツの昇格・埋め込み元・base・object）に留める。
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    # 時計は他サイト・配信ツールへの埋め込みを想定するため、埋め込み元は制限しない
+    Header always set Content-Security-Policy "upgrade-insecure-requests; base-uri 'self'; object-src 'none'"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
 # Web7 Clock - Apache 設定（ロリポップ: ~/web/ai-services/clock/ 配下に配置）
 # 目的: 転送量削減とキャッシュ制御による表示速度（Core Web Vitals）改善。
 # 各ブロックは <IfModule> で囲んでいるため、モジュール未搭載の環境でも 500 にはなりません。
