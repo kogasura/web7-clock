@@ -2,6 +2,18 @@
 # 目的: 転送量削減とキャッシュ制御による表示速度（Core Web Vitals）改善。
 # 各ブロックは <IfModule> で囲んでいるため、モジュール未搭載の環境でも 500 にはなりません。
 
+
+# ===== HTTPS へのリダイレクト（2026-11-29 追加）=====
+# http のままでは Cookie や入力内容が平文で流れるため、https へ 301 で寄せる。
+# 無料SSLの更新で認証局が http で読みに来る /.well-known/acme-challenge/ だけは素通しする。
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+</IfModule>
+
 # --- MIME タイプ / 文字コード -------------------------------------------------
 <IfModule mod_mime.c>
   AddType image/svg+xml .svg
